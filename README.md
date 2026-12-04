@@ -8,8 +8,8 @@ rootfs, an OCI image, and a flashable SD card:
 
 | Target | Arch | Output | Runs as |
 |---|---|---|---|
-| `caddy` | aarch64 | rootfs tar → validate-then-swap over ssh | systemd-nspawn container on a UniFi UDM-SE gateway |
-| `adguard` | aarch64 | rootfs tar → validate-then-swap (`--check-config`) + DNS health check with auto-rollback | systemd-nspawn container on the same gateway; whole-house DNS |
+| `caddy` | aarch64 | published only — registry image + rootfs tar, digest-pinned by its consumer | systemd-nspawn container on a UniFi UDM-SE gateway |
+| `adguard` | aarch64 | published only — registry image + rootfs tar, digest-pinned by its consumer | systemd-nspawn container on the same gateway; whole-house DNS |
 | `zerotier` | aarch64 | published only — registry image + rootfs tar, digest-pinned by its consumer | host-networked systemd-nspawn container on the same gateway; runs `zerotier-one` (built from source — no musl package exists) terminating the ZeroTier overlay |
 | `otbr` | arm/v6 | OCI image → `podman save \| ssh podman load` | podman container on a Raspberry Pi 1 B Thread border router (upstream ot-br-posix doesn't ship armv6 images, so this builds from source on Alpine + s6-overlay) |
 | `rpi-host` | arm/v6 | A/B slot (root + kernel files) for online updates, and a full SD card image for a first flash; assembled rootless | the Raspberry Pi itself (Alpine sys-mode, OpenRC) |
@@ -22,11 +22,10 @@ rootfs, an OCI image, and a flashable SD card:
   and a `/data` partition on the Pi. Only the Pi's first-flash card image
   embeds it, from a backup of the live device's `/data` in the gitignored
   `build/`. **No secrets in this repo or its history.**
-- **Deploys are validate-then-swap.** nspawn targets extract to `<name>.new`,
-  validate the live config with the *new* binary inside a chroot, then
-  stop/swap/start, keeping the previous rootfs at `<name>.old` for instant
-  rollback. The DNS target additionally health-checks after start and
-  auto-rolls-back, capping a bad image at ~35s of downtime.
+- **The gateway's images are published, not deployed from here.** CI
+  publishes the nspawn targets (caddy, adguard, zerotier) as a registry image
+  and a rootfs tar; their consumer pins the published digest and the device
+  pulls it.
 - **The Pi updates online, A/B, with automatic fallback.** A slot is a root
   partition plus its own kernel files (selected by the firmware's
   `os_prefix`); device state lives on a separate `/data` partition, so slots

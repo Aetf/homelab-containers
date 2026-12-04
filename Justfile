@@ -1,6 +1,7 @@
 # Unified alpine image builds for homelab edge devices.
 # Usage: just build <target> / just deploy <target>
-# Targets: caddy, adguard, zerotier (build-only), otbr, rpi-host
+# Targets: caddy, adguard, zerotier (build-only: CI publishes them and their
+# consumer pins the digest); otbr, rpi-host (built and deployed from here)
 # Base versions are pinned in versions.env and exported to target Justfiles.
 
 # dotenv values are exported into recipe environments automatically, so the
@@ -13,8 +14,7 @@ default:
 build target:
     just --justfile {{target}}/Justfile --working-directory {{target}} build
 
-# Extra args pass through to the target Justfile as variable overrides,
-# e.g. `just deploy adguard instance=bob`.
+# Extra args pass through to the target Justfile as variable overrides.
 deploy target *args:
     just --justfile {{target}}/Justfile --working-directory {{target}} {{args}} deploy
 
