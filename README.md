@@ -65,32 +65,23 @@ rootfs, an OCI image, and a flashable SD card:
 ## Published artifacts
 
 Every push to `main` publishes the three gateway estate targets (`caddy`,
-`adguard`, `zerotier`) on two channels, from one build and under one run
-number:
+`adguard`, `zerotier`) as registry images at
+`ghcr.io/aetf/homelab-containers/<target>`, from one build and under one run
+number, tagged with the run number and with `sha-<commit>`, and carrying the
+commit as `org.opencontainers.image.revision`. A tag plus a digest is an
+identity a consumer's renovate maintains by itself, and the job summary prints
+each member's pin.
 
-- **Registry images** at `ghcr.io/aetf/homelab-containers/<target>`, tagged
-  with the run number and with `sha-<commit>`, carrying the commit as
-  `org.opencontainers.image.revision`. A tag plus a digest is an identity a
-  consumer's renovate maintains by itself, so this is the channel the pins are
-  moving to.
-- **Flat rootfs tarballs** as GitHub release assets under an immutable per-run
-  tag (`rootfs-<run_number>`), with a `SHA256SUMS` asset and a copy-paste pin
-  snippet in the job summary. This is what the consumer reads today — a url +
-  sha256 pair per member — and it retires once the registry pins land there.
-
-A published reference never changes content: a run number is used once, assets
-are never re-uploaded, and a tag already in the registry is never pushed over —
-builds here are not bit-reproducible, so publishing one commit twice must not
-change what its commit tag resolves to. `adguard` serves both resolver
-instances, so the estate's four members pin three artifacts between them. The
-consumer is the kluster physical stack, which delivers the bytes to the
-gateway itself; `zerotier` has no manual deploy recipe at all for that
-reason, while `caddy`/`adguard` keep theirs until that stack absorbs them.
+A published reference never changes content: a tag already in the registry is
+never pushed over — builds here are not bit-reproducible, so publishing one
+commit twice must not change what its commit tag resolves to. `adguard` serves
+both resolver instances, so the estate's four members pin three images between
+them. The consumer is the kluster physical stack, which delivers the bytes to
+the gateway itself, so the estate targets have no deploy recipe here.
 `otbr` and `rpi-host` are not estate members and stay deploy-manual.
 
 ## Deployment config lives elsewhere
 
-This repo owns what is *inside* the images. Host-side deployment config
-(`.nspawn` units, boot-time restore scripts, drift checking, encrypted
-backups) is managed separately with the rest of my dotfiles; the split keeps
-this repo shareable and the device-recovery path self-contained there.
+This repo owns what is *inside* the images. How the gateway runs them — the
+`.nspawn` units, the boot-time restore, the drift check — is declared by the
+kluster `physical` stack (its `docs/physical/gateway.md` §1).
