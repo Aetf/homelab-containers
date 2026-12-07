@@ -9,7 +9,7 @@ s6_version := env_var_or_default("S6_OVERLAY_VERSION", "3.2.2.0")
 # AdGuardHome release pin (target-specific, not in versions.env). The image is
 # published by CI; its consumer pins the published digest.
 # renovate: datasource=github-releases depName=AdguardTeam/AdGuardHome
-adguard_version := "v0.107.79"
+adguard_version := "v1.0.2"
 
 # Default to building the image
 default: build
