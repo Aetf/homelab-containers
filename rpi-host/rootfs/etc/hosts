@@ -1,2 +1,2 @@
-127.0.0.1	rpi.iot.home.arpa rpi.local rpi localhost.local localhost
-::1		rpi.iot.home.arpa rpi.local rpi localhost.local localhost
+127.0.0.1	rpi.h.ucw.phd rpi.local rpi localhost.local localhost
+::1		rpi.h.ucw.phd rpi.local rpi localhost.local localhost
